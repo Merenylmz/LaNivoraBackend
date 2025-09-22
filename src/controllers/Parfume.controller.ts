@@ -26,8 +26,7 @@ const addParfume = async(req : Request, res: Response) =>{
         }
         
         const files = req.files as Express.Multer.File[];
-        const urls = files.map((file) => `${process.env.BASE_URL}/public/uploads/${file.filename}`);
-        
+        const urls = files.map((file) => file.path);
         const data = {...req.body, images: urls};
 
         const newParfume = await parfumeRepository.addParfume(data);
@@ -49,7 +48,7 @@ const editParfume = async(req : Request, res: Response) =>{
         let data = req.body;
         if (req.files) {
             const files = req.files as Express.Multer.File[];
-            const urls = files.map((file) => `${process.env.BASE_URL}/public/uploads/${file.filename}`);
+            const urls = files.map((file) => file.path);
             data = {...req.body, images: urls};
         } 
 

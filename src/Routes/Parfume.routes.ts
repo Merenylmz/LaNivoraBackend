@@ -3,19 +3,22 @@ import { addParfume, deleteParfume, editParfume, getAllParfume, getBySlugParfume
 import multer from "multer";
 import path from "path";
 import IsValidToken from "../Middleware/IsValidToken";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import cloudinary from "../cloudinary.config";
 
 const router = express.Router();
 
-const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, 'public/uploads');
-  },
-  filename: function (req, file, cb) {
-    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-    cb(null, uniqueSuffix + path.extname(file.originalname));
-  }
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: async (req, file) => ({
+    folder: "lanivora/parfumes",
+    format: file.mimetype.split("/")[1], // jpg, png, webp
+    public_id: `${Date.now()}-${file.originalname.split(".")[0]}`,
+    transformation: [{ width: 800, height: 800, crop: "limit" }],
+  }),
 });
-const upload = multer({ storage: storage });
+
+const upload = multer({ storage });
 
 router.get("/", getAllParfume);
 router.get("/:slug", getBySlugParfume);
