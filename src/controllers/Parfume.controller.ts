@@ -28,6 +28,8 @@ const addParfume = async(req : Request, res: Response) =>{
         const files = req.files as Express.Multer.File[];
         const urls = files.map((file) => file.path);
         const data = {...req.body, images: urls};
+        console.log(data);
+        
 
         const newParfume = await parfumeRepository.addParfume(data);
         res.send(true);

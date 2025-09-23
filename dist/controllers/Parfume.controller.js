@@ -41,8 +41,9 @@ const addParfume = (req, res) => __awaiter(void 0, void 0, void 0, function* () 
             return res.send({ "msg": "Please Give Images", status: false });
         }
         const files = req.files;
-        const urls = files.map((file) => `${process.env.BASE_URL}/public/uploads/${file.filename}`);
+        const urls = files.map((file) => file.path);
         const data = Object.assign(Object.assign({}, req.body), { images: urls });
+        console.log(data);
         const newParfume = yield parfumeRepository.addParfume(data);
         res.send(true);
     }
@@ -66,7 +67,7 @@ const editParfume = (req, res) => __awaiter(void 0, void 0, void 0, function* ()
         let data = req.body;
         if (req.files) {
             const files = req.files;
-            const urls = files.map((file) => `${process.env.BASE_URL}/public/uploads/${file.filename}`);
+            const urls = files.map((file) => file.path);
             data = Object.assign(Object.assign({}, req.body), { images: urls });
         }
         const status = yield parfumeRepository.editParfume(req.params.slug, data);

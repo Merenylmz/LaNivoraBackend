@@ -13,6 +13,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const Parfume_model_1 = __importDefault(require("../Models/Parfume.model"));
+const cloudinary_config_1 = __importDefault(require("../cloudinary.config"));
 class ParfumeRepository {
     constructor() {
         this.model = Parfume_model_1.default;
@@ -49,6 +50,16 @@ class ParfumeRepository {
     deleteParfume(slug) {
         return __awaiter(this, void 0, void 0, function* () {
             const status = yield this.model.findOneAndDelete({ slug: slug });
+            for (const url of status.images) {
+                const publicId = extractPublicId(url);
+                try {
+                    yield cloudinary_config_1.default.uploader.destroy(publicId);
+                }
+                catch (error) {
+                    console.error("Photo Deleting Error(Cloudinary):", publicId, error);
+                    return false;
+                }
+            }
             return status ? true : false;
         });
     }
@@ -65,3 +76,10 @@ class ParfumeRepository {
     }
 }
 exports.default = ParfumeRepository;
+const extractPublicId = (url) => {
+    var _a;
+    const parts = url.split("/");
+    const fileName = (_a = parts.pop()) === null || _a === void 0 ? void 0 : _a.split(".")[0];
+    const folder = parts.slice(-2).join("/");
+    return `${folder}/${fileName}`;
+};

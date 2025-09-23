@@ -1,6 +1,7 @@
 import { Model } from "mongoose";
 import IParfumeInterface from "../Interfaces/IParfume.interface";
 import Parfume, { IParfume } from "../Models/Parfume.model";
+import cloudinary from "../cloudinary.config";
 
 export default class ParfumeRepository implements IParfumeInterface{
     protected model;
@@ -32,6 +33,15 @@ export default class ParfumeRepository implements IParfumeInterface{
     }
     async deleteParfume(slug: String): Promise<Boolean> {
         const status = await this.model.findOneAndDelete({slug: slug}); 
+        for (const url of (status as {images: Array<String>}).images) {
+            const publicId = extractPublicId(url);
+            try {
+                await cloudinary.uploader.destroy(publicId);
+            } catch (error) {
+                console.error("Photo Deleting Error(Cloudinary):", publicId, error);
+                return false;
+            }
+        }
         return status ? true : false;
     }
     async editParfume(slug: string, data: Promise<IParfume>): Promise<any> {
@@ -51,3 +61,10 @@ export default class ParfumeRepository implements IParfumeInterface{
         return editedParfume;
     }
 }
+
+const extractPublicId = (url: String): string => {
+  const parts = url.split("/");
+  const fileName = parts.pop()?.split(".")[0]; 
+  const folder = parts.slice(-2).join("/");    
+  return `${folder}/${fileName}`;
+};

@@ -13,7 +13,7 @@ export interface IParfume extends mongoose.Document {
     star?: Boolean,
     slug: String,
     campaignId?: any,
-    gender?: Number // Male ---> 0,  Female ----> 1, Unisex ---> 2 
+    gender?: String // Male ---> 0,  Female ----> 1, Unisex ---> 2 
 }
 
 const parfumeSchema = new mongoose.Schema({
@@ -29,7 +29,7 @@ const parfumeSchema = new mongoose.Schema({
     star: {type: Boolean, default: false, nullable: true},
     slug: String,
     campaignId: {type: mongoose.Schema.Types.ObjectId, ref: "Campaign", nullable: true, default: null},
-    gender: {type: Number, default: 2}
+    gender: {type: String, default: "2"} // Male ---> 0,  Female ----> 1, Unisex ---> 2 
 });
 
 const Parfume = mongoose.model<IParfume>("Parfume", parfumeSchema);
